@@ -1,0 +1,33 @@
+{
+  "name": "score-rp-bot",
+  "version": "1.0.0",
+  "description": "Bot Oficial do Score RP - FiveM",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "prisma:generate": "prisma generate",
+    "prisma:push": "prisma db push"
+  },
+  "keywords": [
+    "fivem",
+    "discord-bot",
+    "roleplay",
+    "score-rp",
+    "typescript"
+  ],
+  "author": "Score RP",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "prisma": "^5.22.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}

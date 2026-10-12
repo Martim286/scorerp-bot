@@ -1,0 +1,14 @@
+# Ficheiros e Pastas de Dependências (muito pesadas para o GitHub)
+node_modules/
+dist/
+
+# Ficheiros de Ambiente e Segredos (NUNCA ENVIAR PARA O GITHUB!)
+.env
+.env.local
+
+# Ficheiros temporários e de sistema
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
