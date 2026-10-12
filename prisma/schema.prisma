@@ -1,0 +1,207 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ==========================================
+// 1. CONFIGURAÇÕES GLOBAIS DO SCORE RP
+// Geridas diretamente no Discord via /painel
+// ==========================================
+model GuildConfig {
+  guildId                   String   @id
+
+  // Cargos de Hierarquia
+  fundacaoRoleId            String?
+  direcaoRoleId             String?
+  staffRoleId               String?
+  cidadaoRoleId             String?
+  streamerRoleId            String?
+  parceiroRoleId            String?
+
+  // Canais de Entrada, Registo e Saída
+  welcomeChannelId          String?
+  verifyChannelId           String?
+  leaveChannelId            String?
+
+  // Textos Personalizados de Boas-Vindas e Saídas
+  welcomeTitle              String?
+  welcomeMessage            String?
+  leaveTitle                String?
+  leaveMessage              String?
+
+  // Presença Dinâmica do Bot (Status Rotativo)
+  presenceStatus            String?  @default("online") // online, idle, dnd
+  presenceType              String?  @default("Watching") // Watching, Playing, Listening, Competing
+  presenceTexts             String[] @default([]) // Lista de mensagens que rodam periodicamente
+  presenceInterval          Int?     @default(20) // Segundos entre trocas de mensagem
+
+  // Canais & Categorias de Tickets
+  ticketCategoryId          String?
+  ticketTranscriptChannelId String?
+
+  // Canais de Logs
+  modLogsChannelId          String?
+  ticketLogsChannelId       String?
+  msgLogsChannelId          String?
+  voiceLogsChannelId        String?
+  memberLogsChannelId       String?
+
+  // Módulo de Staff & Produtividade
+  dutyChannelId             String?
+  dutyLogsChannelId         String?
+  staffAppChannelId         String?
+
+  // Módulo de Comunidade & Feedback
+  suggestionsChannelId      String?
+  bugsChannelId             String?
+  faqChannelId              String?
+
+  // Módulo FiveM
+  fivemStatusChannelId      String?
+  fivemStatusMessageId      String?
+  fivemServerIp             String?
+  fivemServerPort           Int?
+  fivemCfxCode              String?
+
+  // Toggles de Módulos (Ativar / Desativar via Botões)
+  moduleWelcome             Boolean  @default(true)
+  moduleLeave               Boolean  @default(true)
+  moduleVerification        Boolean  @default(true)
+  moduleTickets             Boolean  @default(true)
+  moduleStaffDuty           Boolean  @default(true)
+  moduleStaffApps           Boolean  @default(true)
+  moduleSuggestions         Boolean  @default(true)
+  moduleBugs                Boolean  @default(true)
+  moduleFaq                 Boolean  @default(true)
+  moduleFivemStatus         Boolean  @default(true)
+  moduleRoleBackup          Boolean  @default(true)
+
+  // Personalização de Textos das Embeds dos Painéis Públicos
+  verifyEmbedTitle          String?
+  verifyEmbedDesc           String?
+  ticketEmbedTitle          String?
+  ticketEmbedDesc           String?
+  dutyEmbedTitle            String?
+  dutyEmbedDesc             String?
+  appsEmbedTitle            String?
+  appsEmbedDesc             String?
+  sugEmbedTitle             String?
+  sugEmbedDesc              String?
+  bugsEmbedTitle            String?
+  bugsEmbedDesc             String?
+
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+}
+
+// ==========================================
+// 2. SISTEMA DE TICKETS & ATENDIMENTO
+// ==========================================
+model Ticket {
+  id                        Int       @id @default(autoincrement())
+  guildId                   String
+  channelId                 String    @unique
+  userId                    String
+  category                  String    // DUVIDAS, DENUNCIA_RP, LOJA_VIP, DIRECAO
+  status                    String    @default("OPEN") // OPEN, CLOSED
+  claimedById               String?
+  closedById                String?
+  closeReason               String?
+  transcriptUrl             String?
+  rating                    Int?      // Avaliação de 1 a 5 estrelas
+  createdAt                 DateTime  @default(now())
+  closedAt                  DateTime?
+}
+
+// ==========================================
+// 3. PONTO DE STAFF (TIMECARD)
+// ==========================================
+model StaffDuty {
+  id                        Int       @id @default(autoincrement())
+  guildId                   String
+  userId                    String
+  sessionStart              DateTime  @default(now())
+  sessionEnd                DateTime?
+  totalSeconds              Int       @default(0)
+  active                    Boolean   @default(true)
+}
+
+// ==========================================
+// 4. CANDIDATURAS DE STAFF
+// ==========================================
+model StaffApplication {
+  id                        Int       @id @default(autoincrement())
+  guildId                   String
+  userId                    String
+  nameRp                    String
+  age                       Int
+  timeInCity                String
+  motivation                String
+  micQuality                String
+  status                    String    @default("PENDING") // PENDING, APPROVED, REJECTED
+  reviewedById              String?
+  reviewReason              String?
+  createdAt                 DateTime  @default(now())
+}
+
+// ==========================================
+// 5. SUGESTÕES COMUNITÁRIAS COM VOTAÇÃO
+// ==========================================
+model Suggestion {
+  id                        Int       @id @default(autoincrement())
+  guildId                   String
+  messageId                 String    @unique
+  userId                    String
+  title                     String
+  description               String
+  upvotes                   String[]  @default([]) // Array de IDs de quem votou a favor
+  downvotes                 String[]  @default([]) // Array de IDs de quem votou contra
+  status                    String    @default("PENDING") // PENDING, APPROVED, REJECTED, IN_DEV
+  responseById              String?
+  responseReason            String?
+  createdAt                 DateTime  @default(now())
+}
+
+// ==========================================
+// 6. BUG TRACKER (DESENVOLVIMENTO)
+// ==========================================
+model BugReport {
+  id                        Int       @id @default(autoincrement())
+  guildId                   String
+  messageId                 String    @unique
+  userId                    String
+  description               String
+  proofUrl                  String?
+  status                    String    @default("SUBMITTED") // SUBMITTED, UNDER_REVIEW, FIXING, RESOLVED, INVALID
+  devNotes                  String?
+  createdAt                 DateTime  @default(now())
+}
+
+// ==========================================
+// 7. HISTÓRICO DE MODERAÇÃO & INFRAÇÕES
+// ==========================================
+model ModerationLog {
+  id                        Int       @id @default(autoincrement())
+  guildId                   String
+  targetUserId              String
+  moderatorId               String
+  actionType                String    // WARN, MUTE, KICK, BAN
+  reason                    String
+  duration                  String?   // Ex: 1h, 24h
+  createdAt                 DateTime  @default(now())
+}
+
+// ==========================================
+// 8. RESTAURO DE CARGOS (LEAVE & REJOIN)
+// ==========================================
+model RestoredRoles {
+  guildId                   String
+  userId                    String
+  roles                     String[]
+
+  @@id([guildId, userId])
+}
